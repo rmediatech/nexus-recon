@@ -1,8 +1,8 @@
+use crate::error::{NexusError, Result};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::net::IpAddr;
-use crate::error::{NexusError, Result};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum HostStatus {
@@ -54,11 +54,28 @@ impl SubnetAuditSnapshot {
         secret: &str,
     ) -> Self {
         let timestamp = Utc::now();
-        let id = format!("snap-{}-{}", subnet_cidr.replace('/', "-"), timestamp.timestamp());
-        let active_hosts_count = hosts.iter().filter(|h| h.status == HostStatus::Active || h.status == HostStatus::Trusted).count();
-        let rogue_hosts_count = hosts.iter().filter(|h| h.status == HostStatus::Rogue).count();
+        let id = format!(
+            "snap-{}-{}",
+            subnet_cidr.replace('/', "-"),
+            timestamp.timestamp()
+        );
+        let active_hosts_count = hosts
+            .iter()
+            .filter(|h| h.status == HostStatus::Active || h.status == HostStatus::Trusted)
+            .count();
+        let rogue_hosts_count = hosts
+            .iter()
+            .filter(|h| h.status == HostStatus::Rogue)
+            .count();
 
-        let signature = Self::compute_signature(secret, &id, subnet_cidr, &timestamp, total_hosts_scanned, &hosts);
+        let signature = Self::compute_signature(
+            secret,
+            &id,
+            subnet_cidr,
+            &timestamp,
+            total_hosts_scanned,
+            &hosts,
+        );
 
         Self {
             id,
@@ -85,7 +102,7 @@ impl SubnetAuditSnapshot {
         hasher.update(id.as_bytes());
         hasher.update(subnet_cidr.as_bytes());
         hasher.update(timestamp.to_rfc3339().as_bytes());
-        hasher.update(&total_hosts.to_be_bytes());
+        hasher.update(total_hosts.to_be_bytes());
 
         for h in hosts {
             hasher.update(h.ip.to_string().as_bytes());
@@ -99,10 +116,10 @@ impl SubnetAuditSnapshot {
                 hasher.update(v.as_bytes());
             }
             for p in &h.open_ports {
-                hasher.update(&p.to_be_bytes());
+                hasher.update(p.to_be_bytes());
             }
             hasher.update(format!("{:?}", h.status).as_bytes());
-            hasher.update(&h.latency_ms.to_be_bytes());
+            hasher.update(h.latency_ms.to_be_bytes());
         }
 
         hex::encode(hasher.finalize())

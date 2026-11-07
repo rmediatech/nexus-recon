@@ -42,7 +42,10 @@ fn test_attack_snapshot_payload_tamper_detected() {
     // Tamper with scanned count
     snapshot.total_hosts_scanned = 999;
 
-    assert!(snapshot.verify_signature(secret).is_err(), "Tampered total_hosts_scanned must cause signature mismatch");
+    assert!(
+        snapshot.verify_signature(secret).is_err(),
+        "Tampered total_hosts_scanned must cause signature mismatch"
+    );
 }
 
 #[test]
@@ -75,5 +78,8 @@ fn test_attack_snapshot_host_injection_tamper() {
         latency_ms: 3.2,
     });
 
-    assert!(snapshot.verify_signature(secret).is_err(), "Injected host must trigger signature verification failure");
+    assert!(
+        snapshot.verify_signature(secret).is_err(),
+        "Injected host must trigger signature verification failure"
+    );
 }

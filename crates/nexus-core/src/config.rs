@@ -1,7 +1,7 @@
+use crate::error::{NexusError, Result};
+use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
-use serde::{Deserialize, Serialize};
-use crate::error::{NexusError, Result};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NexusConfig {
@@ -68,19 +68,27 @@ impl NexusConfig {
         }
 
         if !self.subnet_cidr.contains('/') {
-            return Err(NexusError::Validation("subnet_cidr must be valid CIDR notation (e.g. 192.168.1.0/24)".into()));
+            return Err(NexusError::Validation(
+                "subnet_cidr must be valid CIDR notation (e.g. 192.168.1.0/24)".into(),
+            ));
         }
 
         if self.db_path.contains("..") {
-            return Err(NexusError::Validation("Path traversal characters '..' forbidden in db_path".into()));
+            return Err(NexusError::Validation(
+                "Path traversal characters '..' forbidden in db_path".into(),
+            ));
         }
 
         if self.scan_ports.is_empty() {
-            return Err(NexusError::Validation("scan_ports list cannot be empty".into()));
+            return Err(NexusError::Validation(
+                "scan_ports list cannot be empty".into(),
+            ));
         }
 
         if self.scan_interval_secs == 0 {
-            return Err(NexusError::Validation("scan_interval_secs must be greater than 0".into()));
+            return Err(NexusError::Validation(
+                "scan_interval_secs must be greater than 0".into(),
+            ));
         }
 
         Ok(())

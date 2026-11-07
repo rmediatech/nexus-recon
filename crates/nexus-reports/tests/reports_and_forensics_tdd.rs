@@ -21,8 +21,14 @@ fn test_rw_html_dossier_zero_cdn_and_embedded_svg() {
     let html = generate_html_dossier(&snapshot, "hyperion-prime");
 
     // Verify Zero-CDN Invariant (no external scripts or CDN links)
-    assert!(!html.contains("<script src=\"http"), "Dossier must not load external scripts");
-    assert!(!html.contains("<link href=\"http"), "Dossier must not load external stylesheets");
+    assert!(
+        !html.contains("<script src=\"http"),
+        "Dossier must not load external scripts"
+    );
+    assert!(
+        !html.contains("<link href=\"http"),
+        "Dossier must not load external stylesheets"
+    );
     assert!(!html.contains("cdn."), "Dossier must not load CDN assets");
     assert!(html.contains("<svg"), "Dossier must embed raw inline SVG");
     assert!(html.contains("hyperion-prime"));
@@ -47,7 +53,8 @@ fn test_rw_air_gapped_json_export_and_import() {
     let original = SubnetAuditSnapshot::new("192.168.1.0/24", 254, vec![host], secret);
     let json_dump = export_air_gapped_json(&original);
 
-    let imported = import_air_gapped_json(&json_dump, secret).expect("Signed JSON should import cleanly");
+    let imported =
+        import_air_gapped_json(&json_dump, secret).expect("Signed JSON should import cleanly");
     assert_eq!(imported.id, original.id);
     assert_eq!(imported.hosts.len(), 1);
     assert_eq!(imported.hosts[0].hostname.as_deref(), Some("macbook-air"));
@@ -75,7 +82,10 @@ fn test_attack_air_gapped_json_tamper_detected() {
     let tampered_json = json_dump.replace("macbook-air", "trojan-macbook-exploit");
 
     let result = import_air_gapped_json(&tampered_json, secret);
-    assert!(result.is_err(), "Tampered air-gapped JSON import must fail signature verification");
+    assert!(
+        result.is_err(),
+        "Tampered air-gapped JSON import must fail signature verification"
+    );
 }
 
 #[test]

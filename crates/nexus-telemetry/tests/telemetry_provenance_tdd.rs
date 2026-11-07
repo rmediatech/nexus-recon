@@ -25,7 +25,8 @@ fn test_rw_provenance_5w1h_serialization_roundtrip() {
     assert_eq!(digest.len(), 64);
 
     let serialized = serde_json::to_string(&event).expect("Failed to serialize");
-    let deserialized: IncidentProvenance = serde_json::from_str(&serialized).expect("Failed to deserialize");
+    let deserialized: IncidentProvenance =
+        serde_json::from_str(&serialized).expect("Failed to deserialize");
     assert_eq!(event, deserialized);
 }
 
@@ -43,7 +44,9 @@ fn test_rw_high_precision_timer_sub_nanos() {
 #[test]
 fn test_ec_empty_minutiae_and_extra_fields() {
     let mut minutiae = IncidentMinutiae::default();
-    minutiae.extra.insert("rogue_mac".to_string(), "00:de:ad:be:ef:00".to_string());
+    minutiae
+        .extra
+        .insert("rogue_mac".to_string(), "00:de:ad:be:ef:00".to_string());
 
     let event = IncidentProvenance::new(
         "auto-scout",
@@ -54,5 +57,8 @@ fn test_ec_empty_minutiae_and_extra_fields() {
         minutiae,
     );
 
-    assert_eq!(event.minutiae.extra.get("rogue_mac").unwrap(), "00:de:ad:be:ef:00");
+    assert_eq!(
+        event.minutiae.extra.get("rogue_mac").unwrap(),
+        "00:de:ad:be:ef:00"
+    );
 }

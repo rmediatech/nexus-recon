@@ -1,8 +1,9 @@
 use chrono::Utc;
 use nexus_core::models::{HostRecord, HostStatus};
 use nexus_reports::document::NexusReportDocument;
-use nexus_reports::formatters::{AsciiFormatter, CsvFormatter, HtmlFormatter, JsonFormatter, JsonlFormatter, MarkdownFormatter};
-use std::net::IpAddr;
+use nexus_reports::formatters::{
+    AsciiFormatter, CsvFormatter, HtmlFormatter, JsonFormatter, JsonlFormatter, MarkdownFormatter,
+};
 
 fn sample_document() -> NexusReportDocument {
     let mut doc = NexusReportDocument::new("hyperion-recon", "192.168.1.0/24");

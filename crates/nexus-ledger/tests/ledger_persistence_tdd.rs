@@ -1,5 +1,5 @@
 use chrono::Utc;
-use nexus_core::models::{HostRecord, HostStatus, SubnetAuditSnapshot};
+use nexus_core::models::{HostRecord, HostStatus};
 use nexus_ledger::repository::NexusLedger;
 use tempfile::NamedTempFile;
 

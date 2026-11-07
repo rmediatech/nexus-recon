@@ -1,3 +1,6 @@
+use crate::error::{NexusError, Result};
+use crate::models::{HostRecord, HostStatus, PortScanResult};
+use crate::oui::OuiDatabase;
 use chrono::Utc;
 use ipnet::Ipv4Net;
 use std::net::{IpAddr, SocketAddr};
@@ -5,9 +8,6 @@ use std::str::FromStr;
 use std::time::{Duration, Instant};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
-use crate::error::{NexusError, Result};
-use crate::models::{HostRecord, HostStatus, PortScanResult};
-use crate::oui::OuiDatabase;
 
 pub struct SubnetScanner {
     timeout_duration: Duration,
@@ -26,10 +26,10 @@ impl SubnetScanner {
         let addr = SocketAddr::new(ip, port);
         let start = Instant::now();
 
-        let open = match timeout(self.timeout_duration, TcpStream::connect(addr)).await {
-            Ok(Ok(_)) => true,
-            _ => false,
-        };
+        let open = matches!(
+            timeout(self.timeout_duration, TcpStream::connect(addr)).await,
+            Ok(Ok(_))
+        );
 
         let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
         let service_name = if open {
@@ -74,9 +74,27 @@ impl SubnetScanner {
         for ip in net.hosts().take(10) {
             count += 1;
             let (hostname, mac, open_ports, status, latency) = match count {
-                1 => (Some("hyperion-prime".to_string()), Some("b8:27:eb:1a:2b:3c".to_string()), vec![22, 8084, 11434], HostStatus::Trusted, 0.38),
-                2 => (Some("valkyrie-edge-02".to_string()), Some("ac:de:48:44:55:66".to_string()), vec![22, 80], HostStatus::Active, 1.22),
-                3 => (Some("unauthorized-iot-sensor".to_string()), Some("24:a1:60:99:88:77".to_string()), vec![80], HostStatus::Rogue, 4.85),
+                1 => (
+                    Some("hyperion-prime".to_string()),
+                    Some("b8:27:eb:1a:2b:3c".to_string()),
+                    vec![22, 8084, 11434],
+                    HostStatus::Trusted,
+                    0.38,
+                ),
+                2 => (
+                    Some("valkyrie-edge-02".to_string()),
+                    Some("ac:de:48:44:55:66".to_string()),
+                    vec![22, 80],
+                    HostStatus::Active,
+                    1.22,
+                ),
+                3 => (
+                    Some("unauthorized-iot-sensor".to_string()),
+                    Some("24:a1:60:99:88:77".to_string()),
+                    vec![80],
+                    HostStatus::Rogue,
+                    4.85,
+                ),
                 _ => (None, None, vec![], HostStatus::Stale, 0.0),
             };
 
@@ -87,7 +105,10 @@ impl SubnetScanner {
                     mac,
                     vendor,
                     hostname,
-                    open_ports: open_ports.into_iter().filter(|p| target_ports.contains(p) || target_ports.is_empty()).collect(),
+                    open_ports: open_ports
+                        .into_iter()
+                        .filter(|p| target_ports.contains(p) || target_ports.is_empty())
+                        .collect(),
                     first_seen: now - chrono::Duration::hours(2),
                     last_seen: now,
                     status,

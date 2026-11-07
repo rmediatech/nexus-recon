@@ -80,7 +80,11 @@ impl NexusReportDocument {
             stale_hosts: stale,
             trusted_hosts: trusted,
             total_open_ports: total_ports,
-            avg_latency_ms: if total > 0 { lat_sum / total as f64 } else { 0.0 },
+            avg_latency_ms: if total > 0 {
+                lat_sum / total as f64
+            } else {
+                0.0
+            },
         };
 
         self.executive_summary = NarrativeStoryteller::generate_story(

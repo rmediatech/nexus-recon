@@ -45,7 +45,9 @@ fn test_rw_ledger_snapshot_persistence() {
     };
 
     let snapshot = SubnetAuditSnapshot::new("192.168.1.0/24", 254, vec![host], "test-secret");
-    ledger.record_snapshot(&snapshot).expect("Snapshot should record cleanly");
+    ledger
+        .record_snapshot(&snapshot)
+        .expect("Snapshot should record cleanly");
 
     let snapshots = ledger.list_snapshots(10).expect("Should list snapshots");
     assert_eq!(snapshots.len(), 1);
@@ -68,9 +70,13 @@ fn test_attack_sql_injection_defense() {
         latency_ms: 5.0,
     };
 
-    ledger.upsert_host(&injection_host).expect("Parameterized query must safely escape payload");
+    ledger
+        .upsert_host(&injection_host)
+        .expect("Parameterized query must safely escape payload");
 
-    let hosts = ledger.list_hosts(100).expect("Table must still exist and query cleanly");
+    let hosts = ledger
+        .list_hosts(100)
+        .expect("Table must still exist and query cleanly");
     assert_eq!(hosts.len(), 1);
     assert_eq!(hosts[0].hostname.as_deref(), Some("evil-host' OR '1'='1"));
 }

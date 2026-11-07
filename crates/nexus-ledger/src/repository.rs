@@ -17,13 +17,17 @@ impl NexusLedger {
     pub fn open(path: impl AsRef<Path>) -> Result<Self, LedgerError> {
         let conn = Connection::open(path)?;
         init_schema(&conn)?;
-        Ok(Self { conn: Mutex::new(conn) })
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
     }
 
     pub fn open_in_memory() -> Result<Self, LedgerError> {
         let conn = Connection::open_in_memory()?;
         init_schema(&conn)?;
-        Ok(Self { conn: Mutex::new(conn) })
+        Ok(Self {
+            conn: Mutex::new(conn),
+        })
     }
 
     pub fn record_host(&self, host: &HostRecord) -> Result<(), LedgerError> {
@@ -231,20 +235,36 @@ impl NexusLedger {
         let mut count = 0;
 
         for (expected_idx, row_res) in rows.enumerate() {
-            let (idx, block_hash, prev_hash, payload_digest, action, timestamp_utc, raw_json) = row_res?;
+            let (idx, block_hash, prev_hash, payload_digest, action, timestamp_utc, raw_json) =
+                row_res?;
             if idx != expected_idx as u64 {
-                return Err(LedgerError::SequenceMismatch { expected: expected_idx as u64, actual: idx });
+                return Err(LedgerError::SequenceMismatch {
+                    expected: expected_idx as u64,
+                    actual: idx,
+                });
             }
             if prev_hash != expected_prev {
-                return Err(LedgerError::BlockchainTamper { index: idx, calculated: prev_hash, expected: expected_prev });
+                return Err(LedgerError::BlockchainTamper {
+                    index: idx,
+                    calculated: prev_hash,
+                    expected: expected_prev,
+                });
             }
             let block: Block = serde_json::from_str(&raw_json)?;
             if block.entry.what != action {
-                return Err(LedgerError::BlockchainTamper { index: idx, calculated: action, expected: block.entry.what });
+                return Err(LedgerError::BlockchainTamper {
+                    index: idx,
+                    calculated: action,
+                    expected: block.entry.what,
+                });
             }
             let calc_hash = Block::calculate_hash(idx, &timestamp_utc, &prev_hash, &payload_digest);
             if calc_hash != block_hash {
-                return Err(LedgerError::BlockchainTamper { index: idx, calculated: calc_hash, expected: block_hash });
+                return Err(LedgerError::BlockchainTamper {
+                    index: idx,
+                    calculated: calc_hash,
+                    expected: block_hash,
+                });
             }
             expected_prev = block_hash;
             count += 1;
@@ -257,9 +277,15 @@ impl NexusLedger {
         let query_count = |sql: &str| conn.query_row(sql, [], |r| r.get(0)).unwrap_or(0);
         Ok(LedgerSummaryStats {
             total_hosts: query_count("SELECT COUNT(*) FROM discovered_hosts;"),
-            active_hosts: query_count("SELECT COUNT(*) FROM discovered_hosts WHERE status = 'Active';"),
-            rogue_hosts: query_count("SELECT COUNT(*) FROM discovered_hosts WHERE status = 'Rogue';"),
-            stale_hosts: query_count("SELECT COUNT(*) FROM discovered_hosts WHERE status = 'Stale';"),
+            active_hosts: query_count(
+                "SELECT COUNT(*) FROM discovered_hosts WHERE status = 'Active';",
+            ),
+            rogue_hosts: query_count(
+                "SELECT COUNT(*) FROM discovered_hosts WHERE status = 'Rogue';",
+            ),
+            stale_hosts: query_count(
+                "SELECT COUNT(*) FROM discovered_hosts WHERE status = 'Stale';",
+            ),
             total_open_ports: 0,
             total_snapshots: query_count("SELECT COUNT(*) FROM subnet_snapshots;"),
             total_blocks: query_count("SELECT COUNT(*) FROM telemetry_blocks;"),

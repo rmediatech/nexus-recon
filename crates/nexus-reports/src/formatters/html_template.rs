@@ -79,6 +79,10 @@ pub const DASHBOARD_STYLE: &str = r#"
             margin-bottom: 2rem; background: var(--bg-secondary); border: 1px solid var(--border-color);
             border-left: 4px solid var(--accent-cyan); border-radius: var(--radius-lg); padding: 1.25rem;
         }
+        .topology-box {
+            margin-bottom: 2rem; background: var(--bg-secondary); border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg); padding: 1.25rem; text-align: center;
+        }
         @media (max-width: 768px) {
             body { padding: 1rem; }
             .scorecard-grid { grid-template-columns: 1fr 1fr; }

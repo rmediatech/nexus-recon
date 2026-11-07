@@ -5,11 +5,23 @@ fn test_rw_fingerprint_standard_ports() {
     assert_eq!(ServiceFingerprintMatcher::lookup_by_port(22), "SSH");
     assert_eq!(ServiceFingerprintMatcher::lookup_by_port(80), "HTTP");
     assert_eq!(ServiceFingerprintMatcher::lookup_by_port(443), "HTTPS/TLS");
-    assert_eq!(ServiceFingerprintMatcher::lookup_by_port(554), "RTSP-Stream");
-    assert_eq!(ServiceFingerprintMatcher::lookup_by_port(7880), "LiveKit-SFU");
-    assert_eq!(ServiceFingerprintMatcher::lookup_by_port(11434), "Ollama-LLM");
+    assert_eq!(
+        ServiceFingerprintMatcher::lookup_by_port(554),
+        "RTSP-Stream"
+    );
+    assert_eq!(
+        ServiceFingerprintMatcher::lookup_by_port(7880),
+        "LiveKit-SFU"
+    );
+    assert_eq!(
+        ServiceFingerprintMatcher::lookup_by_port(11434),
+        "Ollama-LLM"
+    );
     assert_eq!(ServiceFingerprintMatcher::lookup_by_port(6379), "Redis");
-    assert_eq!(ServiceFingerprintMatcher::lookup_by_port(5432), "PostgreSQL");
+    assert_eq!(
+        ServiceFingerprintMatcher::lookup_by_port(5432),
+        "PostgreSQL"
+    );
 }
 
 #[test]

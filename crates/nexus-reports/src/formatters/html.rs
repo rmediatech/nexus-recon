@@ -1,5 +1,6 @@
 use crate::document::NexusReportDocument;
 use crate::formatters::html_template::{DASHBOARD_SCRIPT, DASHBOARD_STYLE};
+use crate::svg::render_topology_radial_svg;
 use nexus_core::models::HostStatus;
 
 pub struct HtmlFormatter;
@@ -28,7 +29,11 @@ impl HtmlFormatter {
             let mac = h.mac.as_deref().unwrap_or("-");
             let vendor = h.vendor.as_deref().unwrap_or("-");
             let ports: Vec<String> = h.open_ports.iter().map(|p| p.to_string()).collect();
-            let ports_str = if ports.is_empty() { "-".to_string() } else { ports.join(", ") };
+            let ports_str = if ports.is_empty() {
+                "-".to_string()
+            } else {
+                ports.join(", ")
+            };
 
             rows.push_str(&format!(
                 "<tr class=\"host-row\" data-status=\"{:?}\" data-search=\"{} {} {} {}\">\n\
@@ -108,6 +113,11 @@ impl HtmlFormatter {
             </div>
         </section>
 
+        <section class="topology-box">
+            <div class="card-title">Radial Subnet Topology Radar</div>
+            {}
+        </section>
+
         <section class="filter-bar">
             <input type="text" class="search-input" id="tableSearch" placeholder="Search IP, hostname, MAC, vendor, port...">
             <div class="tab-group">
@@ -152,6 +162,7 @@ impl HtmlFormatter {
             doc.metrics.rogue_hosts,
             doc.metrics.total_open_ports,
             doc.metrics.avg_latency_ms,
+            render_topology_radial_svg(&doc.subnet_cidr, &doc.hosts),
             doc.metrics.total_hosts,
             rows,
             DASHBOARD_SCRIPT,

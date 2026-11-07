@@ -1,6 +1,6 @@
+use crate::models::HostRecord;
 use std::collections::HashMap;
 use std::net::{IpAddr, Ipv4Addr};
-use crate::models::HostRecord;
 
 #[derive(Default)]
 pub struct RadixTrieNode {
@@ -49,11 +49,7 @@ impl SubnetRadixTrie {
             let mut curr = &self.root;
 
             for bit in bits {
-                if let Some(next) = curr.children.get(&bit) {
-                    curr = next;
-                } else {
-                    return None;
-                }
+                curr = curr.children.get(&bit)?;
             }
 
             curr.host.as_ref()

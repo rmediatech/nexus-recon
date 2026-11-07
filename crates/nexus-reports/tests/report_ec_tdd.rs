@@ -1,5 +1,7 @@
 use nexus_reports::document::NexusReportDocument;
-use nexus_reports::formatters::{AsciiFormatter, CsvFormatter, HtmlFormatter, JsonFormatter, JsonlFormatter, MarkdownFormatter};
+use nexus_reports::formatters::{
+    AsciiFormatter, CsvFormatter, HtmlFormatter, JsonFormatter, JsonlFormatter, MarkdownFormatter,
+};
 
 #[test]
 fn test_ec_empty_ledger_report_rendering() {

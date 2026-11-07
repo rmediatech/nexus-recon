@@ -1,4 +1,4 @@
-use nexus_telemetry::chain::{Block, HashChain};
+use nexus_telemetry::chain::HashChain;
 use nexus_telemetry::provenance::{IncidentMinutiae, IncidentProvenance};
 
 fn sample_entry(action: &str) -> IncidentProvenance {

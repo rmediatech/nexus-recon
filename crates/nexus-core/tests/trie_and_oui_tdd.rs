@@ -21,7 +21,9 @@ fn test_rw_radix_trie_insert_and_lookup() {
 
     trie.insert(record.clone());
 
-    let found = trie.lookup(&ip).expect("Must find inserted host in Radix Trie");
+    let found = trie
+        .lookup(&ip)
+        .expect("Must find inserted host in Radix Trie");
     assert_eq!(found.hostname.as_deref(), Some("hyperion-prime"));
     assert_eq!(found.open_ports, vec![22, 8084]);
     assert_eq!(trie.all_hosts().len(), 1);

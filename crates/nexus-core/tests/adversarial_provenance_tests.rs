@@ -4,8 +4,8 @@
 //! in `nexus-recon` are immutable, tamper-evident, and mathematically resilient against removal.
 
 use nexus_core::provenance::{
-    verify_sovereign_watermark, CANARY_PREIMAGE, SOVEREIGN_ARCHITECT,
-    SOVEREIGN_CANARY_SHA256, SOVEREIGN_KEY_ID,
+    verify_sovereign_watermark, CANARY_PREIMAGE, SOVEREIGN_ARCHITECT, SOVEREIGN_CANARY_SHA256,
+    SOVEREIGN_KEY_ID,
 };
 use sha2::{Digest, Sha256};
 

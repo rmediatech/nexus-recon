@@ -28,7 +28,9 @@ fn test_poc_end_to_end_subnet_recon_and_dossier_flow() {
 
     // 4. Record Snapshot
     let snapshot = SubnetAuditSnapshot::new(&config.subnet_cidr, 254, hosts, &config.secret_key);
-    ledger.record_snapshot(&snapshot).expect("Snapshot should record");
+    ledger
+        .record_snapshot(&snapshot)
+        .expect("Snapshot should record");
 
     // 5. Generate Zero-CDN HTML Dossier
     let html = generate_html_dossier(&snapshot, &config.node_label);

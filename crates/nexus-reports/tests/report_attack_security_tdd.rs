@@ -68,10 +68,22 @@ fn test_attack_strict_no_inline_css_or_js_attributes() {
     let body_end = html.find("</body>").expect("Body close tag missing");
     let body_content = &html[body_start..body_end];
 
-    assert!(!body_content.contains("style="), "Found illegal inline style attribute in HTML body!");
-    assert!(!body_content.contains("onclick="), "Found illegal inline onclick attribute in HTML body!");
-    assert!(!body_content.contains("onload="), "Found illegal inline onload attribute in HTML body!");
-    assert!(!body_content.contains("onchange="), "Found illegal inline onchange attribute in HTML body!");
+    assert!(
+        !body_content.contains("style="),
+        "Found illegal inline style attribute in HTML body!"
+    );
+    assert!(
+        !body_content.contains("onclick="),
+        "Found illegal inline onclick attribute in HTML body!"
+    );
+    assert!(
+        !body_content.contains("onload="),
+        "Found illegal inline onload attribute in HTML body!"
+    );
+    assert!(
+        !body_content.contains("onchange="),
+        "Found illegal inline onchange attribute in HTML body!"
+    );
 }
 
 #[test]

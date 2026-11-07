@@ -1,6 +1,5 @@
 use nexus_scanner::sweep::{SubnetSweeper, SweepConfig};
 use nexus_scanner::tcp::{PortScanner, ScanTarget};
-use std::net::SocketAddr;
 use tokio::net::TcpListener;
 
 #[tokio::test]
@@ -56,4 +55,21 @@ async fn test_ec_scanner_timeout_on_unreachable_ip() {
     let results = PortScanner::scan_ports(&target, 5).await;
     assert_eq!(results.len(), 1);
     assert!(!results[0].open);
+}
+
+#[tokio::test]
+async fn test_attack_oversized_cidr_allocation_bomb_rejected() {
+    let config = SweepConfig {
+        cidr: "10.0.0.0/8".to_string(), // 16.7M hosts -> must be rejected at boundary
+        ports: vec![80],
+        concurrency: 50,
+        timeout_ms: 50,
+    };
+
+    let sweeper = SubnetSweeper::new(config);
+    let res = sweeper.execute_sweep().await;
+    assert!(
+        res.is_err(),
+        "Oversized /8 CIDR bomb must be rejected before spawning tasks"
+    );
 }

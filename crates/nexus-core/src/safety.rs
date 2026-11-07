@@ -32,8 +32,12 @@ impl NexusAction {
         match self {
             NexusAction::QueryHosts | NexusAction::GenerateReport => SafetyTier::Tier1ReadOnly,
             NexusAction::ActiveSubnetScan | NexusAction::PortProbe => SafetyTier::Tier2SafeScan,
-            NexusAction::TagHostStatus | NexusAction::PurgeSnapshots => SafetyTier::Tier3StateModify,
-            NexusAction::IsolateHost | NexusAction::KillPortConnection => SafetyTier::Tier4Destructive,
+            NexusAction::TagHostStatus | NexusAction::PurgeSnapshots => {
+                SafetyTier::Tier3StateModify
+            }
+            NexusAction::IsolateHost | NexusAction::KillPortConnection => {
+                SafetyTier::Tier4Destructive
+            }
         }
     }
 }
@@ -66,7 +70,9 @@ impl NexusSafetyMatrix {
             SafetyTier::Tier1ReadOnly => Ok(()),
 
             SafetyTier::Tier2SafeScan => {
-                let token = provided_token.ok_or(NexusError::Unauthorized("Auth token required for active scans".to_string()))?;
+                let token = provided_token.ok_or(NexusError::Unauthorized(
+                    "Auth token required for active scans".to_string(),
+                ))?;
                 if token != self.auth_token {
                     return Err(NexusError::Unauthorized("Invalid auth token".to_string()));
                 }
@@ -74,24 +80,34 @@ impl NexusSafetyMatrix {
             }
 
             SafetyTier::Tier3StateModify => {
-                let token = provided_token.ok_or(NexusError::Unauthorized("Auth token required for state modifications".to_string()))?;
+                let token = provided_token.ok_or(NexusError::Unauthorized(
+                    "Auth token required for state modifications".to_string(),
+                ))?;
                 if token != self.auth_token {
                     return Err(NexusError::Unauthorized("Invalid auth token".to_string()));
                 }
                 if dry_run {
-                    return Err(NexusError::DryRunBlocked("State change blocked by Dry-Run mode".to_string()));
+                    return Err(NexusError::DryRunBlocked(
+                        "State change blocked by Dry-Run mode".to_string(),
+                    ));
                 }
                 Ok(())
             }
 
             SafetyTier::Tier4Destructive => {
-                let token = provided_token.ok_or(NexusError::Unauthorized("Auth token required for destructive actions".to_string()))?;
+                let token = provided_token.ok_or(NexusError::Unauthorized(
+                    "Auth token required for destructive actions".to_string(),
+                ))?;
                 if token != self.auth_token {
                     return Err(NexusError::Unauthorized("Invalid auth token".to_string()));
                 }
-                let code = provided_danger_code.ok_or(NexusError::DestructiveActionBlocked("Missing danger confirmation code".to_string()))?;
+                let code = provided_danger_code.ok_or(NexusError::DestructiveActionBlocked(
+                    "Missing danger confirmation code".to_string(),
+                ))?;
                 if code != self.danger_code {
-                    return Err(NexusError::DestructiveActionBlocked("Invalid danger confirmation code".to_string()));
+                    return Err(NexusError::DestructiveActionBlocked(
+                        "Invalid danger confirmation code".to_string(),
+                    ));
                 }
                 Ok(())
             }

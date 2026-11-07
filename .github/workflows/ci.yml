@@ -1,0 +1,31 @@
+name: Sovereign CI & Adversarial Crucible
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test-and-audit:
+    name: Adversarial TDD & Clippy ({{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Rustfmt Check
+        run: cargo fmt --all -- --check
+      - name: Clippy Zero-Warning Audit
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Execute Adversarial TDD Battery
+        run: cargo test --workspace

@@ -27,7 +27,12 @@ impl CsvFormatter {
             let hostname = Self::sanitize_field(h.hostname.as_deref().unwrap_or(""));
             let mac = Self::sanitize_field(h.mac.as_deref().unwrap_or(""));
             let vendor = Self::sanitize_field(h.vendor.as_deref().unwrap_or(""));
-            let ports_str = h.open_ports.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(";");
+            let ports_str = h
+                .open_ports
+                .iter()
+                .map(|p| p.to_string())
+                .collect::<Vec<_>>()
+                .join(";");
             let ports = Self::sanitize_field(&ports_str);
             let status = format!("{:?}", h.status);
 

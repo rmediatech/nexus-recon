@@ -1,15 +1,32 @@
-use crate::svg::{render_latency_sparkline, render_status_donut_chart};
+use crate::svg::{render_latency_sparkline, render_status_donut_chart, render_topology_radial_svg};
 use nexus_core::{HostStatus, NexusError, Result, SubnetAuditSnapshot};
 
 pub fn generate_html_dossier(snapshot: &SubnetAuditSnapshot, node_label: &str) -> String {
-    let trusted = snapshot.hosts.iter().filter(|h| h.status == HostStatus::Trusted).count();
-    let active = snapshot.hosts.iter().filter(|h| h.status == HostStatus::Active).count();
-    let rogue = snapshot.hosts.iter().filter(|h| h.status == HostStatus::Rogue).count();
-    let stale = snapshot.hosts.iter().filter(|h| h.status == HostStatus::Stale).count();
+    let trusted = snapshot
+        .hosts
+        .iter()
+        .filter(|h| h.status == HostStatus::Trusted)
+        .count();
+    let active = snapshot
+        .hosts
+        .iter()
+        .filter(|h| h.status == HostStatus::Active)
+        .count();
+    let rogue = snapshot
+        .hosts
+        .iter()
+        .filter(|h| h.status == HostStatus::Rogue)
+        .count();
+    let stale = snapshot
+        .hosts
+        .iter()
+        .filter(|h| h.status == HostStatus::Stale)
+        .count();
 
     let donut_svg = render_status_donut_chart(trusted, active, rogue, stale);
     let latencies: Vec<f64> = snapshot.hosts.iter().map(|h| h.latency_ms).collect();
     let sparkline_svg = render_latency_sparkline(&latencies);
+    let topology_svg = render_topology_radial_svg(&snapshot.subnet_cidr, &snapshot.hosts);
 
     let mut rows = String::new();
     for h in &snapshot.hosts {
@@ -23,7 +40,11 @@ pub fn generate_html_dossier(snapshot: &SubnetAuditSnapshot, node_label: &str) -
         let ports_display = if h.open_ports.is_empty() {
             "None".to_string()
         } else {
-            h.open_ports.iter().map(|p| p.to_string()).collect::<Vec<_>>().join(", ")
+            h.open_ports
+                .iter()
+                .map(|p| p.to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
         };
 
         rows.push_str(&format!(
@@ -93,6 +114,7 @@ pub fn generate_html_dossier(snapshot: &SubnetAuditSnapshot, node_label: &str) -
         <p style="font-size: 13px; color: #94a3b8; margin: 0 0 12px 0;">Green: Trusted | Blue: Active | Red: Rogue | Gray: Stale</p>
         <div>{}</div>
       </div>
+      <div>{}</div>
     </div>
 
     <table>
@@ -115,9 +137,14 @@ pub fn generate_html_dossier(snapshot: &SubnetAuditSnapshot, node_label: &str) -
         snapshot.total_hosts_scanned,
         snapshot.active_hosts_count,
         snapshot.rogue_hosts_count,
-        if latencies.is_empty() { 0.0 } else { latencies.iter().sum::<f64>() / latencies.len() as f64 },
+        if latencies.is_empty() {
+            0.0
+        } else {
+            latencies.iter().sum::<f64>() / latencies.len() as f64
+        },
         donut_svg,
         sparkline_svg,
+        topology_svg,
         rows,
         snapshot.signature
     )

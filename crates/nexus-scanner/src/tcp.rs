@@ -1,11 +1,11 @@
 use nexus_core::fingerprint::ServiceFingerprintMatcher;
 use nexus_core::models::PortScanResult;
 use std::net::{IpAddr, SocketAddr};
+use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::Semaphore;
-use std::sync::Arc;
 
 #[derive(Debug, Clone)]
 pub struct ScanTarget {
@@ -25,12 +25,20 @@ impl PortScanner {
         match tokio::time::timeout(timeout_dur, TcpStream::connect(&addr)).await {
             Ok(Ok(mut stream)) => {
                 let latency_ms = start.elapsed().as_secs_f64() * 1000.0;
-                
+
                 // Attempt brief banner grab
                 let mut banner_buf = [0u8; 256];
                 let _ = stream.write_all(b"HEAD / HTTP/1.0\r\n\r\n").await;
-                let service_name = match tokio::time::timeout(Duration::from_millis(50), stream.read(&mut banner_buf)).await {
-                    Ok(Ok(n)) if n > 0 => Some(ServiceFingerprintMatcher::identify_from_banner(&banner_buf[..n], port)),
+                let service_name = match tokio::time::timeout(
+                    Duration::from_millis(50),
+                    stream.read(&mut banner_buf),
+                )
+                .await
+                {
+                    Ok(Ok(n)) if n > 0 => Some(ServiceFingerprintMatcher::identify_from_banner(
+                        &banner_buf[..n],
+                        port,
+                    )),
                     _ => Some(ServiceFingerprintMatcher::lookup_by_port(port).to_string()),
                 };
 
