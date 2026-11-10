@@ -2,6 +2,8 @@
 ### *Sovereign Air-Gapped Subnet Incident Commander, Presence Timeline & Network Topology Radar*
 
 [![CI](https://github.com/rmediatech/nexus-recon/actions/workflows/ci.yml/badge.svg)](https://github.com/rmediatech/nexus-recon/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/badge/Release-v0.2.0-green.svg)](https://github.com/rmediatech/nexus-recon/releases/tag/v0.2.0)
+[![Binary](https://img.shields.io/badge/Binary-Static%20Musl-informational.svg)](#)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
 [![Rust: 1.75+](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org)
 [![Platform: Linux | macOS | Windows](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-informational.svg)]()
