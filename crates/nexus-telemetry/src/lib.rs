@@ -7,3 +7,4 @@ pub use chain::{Block, HashChain};
 pub use error::TelemetryError;
 pub use provenance::{IncidentMinutiae, IncidentProvenance};
 pub use timer::HighPrecisionTimer;
+pub use sovereign_telemetry;

@@ -64,10 +64,16 @@ impl Block {
 pub struct HashChain {
     genesis_hash: String,
     blocks: Vec<Block>,
+    next_index: u64,
+    last_block_hash: Option<String>,
 }
 
 impl HashChain {
     pub fn new(seed: &str) -> Self {
+        Self::with_head(seed, 0, None)
+    }
+
+    pub fn with_head(seed: &str, next_index: u64, last_block_hash: Option<String>) -> Self {
         let mut hasher = Sha256::new();
         hasher.update(b"NEXUS_RECON_GENESIS_V1:");
         hasher.update(seed.as_bytes());
@@ -76,13 +82,17 @@ impl HashChain {
         Self {
             genesis_hash,
             blocks: Vec::new(),
+            next_index,
+            last_block_hash,
         }
     }
 
     pub fn append(&mut self, entry: IncidentProvenance) -> Block {
-        let index = self.blocks.len() as u64;
+        let index = self.next_index;
         let prev_hash = if let Some(last) = self.blocks.last() {
             last.block_hash.clone()
+        } else if let Some(ref head) = self.last_block_hash {
+            head.clone()
         } else {
             self.genesis_hash.clone()
         };
@@ -97,10 +107,12 @@ impl HashChain {
             prev_hash,
             payload_digest,
             entry,
-            block_hash,
+            block_hash: block_hash.clone(),
         };
 
         self.blocks.push(block.clone());
+        self.next_index += 1;
+        self.last_block_hash = Some(block_hash);
         block
     }
 

@@ -208,6 +208,21 @@ impl NexusLedger {
         Ok(())
     }
 
+    pub fn get_latest_telemetry_block(&self) -> Result<Option<(u64, String)>, LedgerError> {
+        let conn = self.conn.lock().unwrap();
+        let mut stmt = conn.prepare(
+            "SELECT block_index, block_hash FROM telemetry_blocks ORDER BY block_index DESC LIMIT 1;"
+        )?;
+        let mut rows = stmt.query_map([], |row| {
+            Ok((row.get::<_, i64>(0)? as u64, row.get::<_, String>(1)?))
+        })?;
+        if let Some(r) = rows.next() {
+            Ok(Some(r?))
+        } else {
+            Ok(None)
+        }
+    }
+
     pub fn verify_stored_chain_integrity(&self, seed: &str) -> Result<usize, LedgerError> {
         let conn = self.conn.lock().unwrap();
         let mut stmt = conn.prepare(

@@ -90,7 +90,11 @@ pub async fn run_cli(cli: Cli) -> Result<(), Box<dyn std::error::Error>> {
             let snapshot = SubnetAuditSnapshot::new(&cidr, 254, hosts.clone(), &config.secret_key);
             ledger.record_snapshot(&snapshot)?;
 
-            let mut chain = HashChain::new(&config.secret_key);
+            let latest_block = ledger.get_latest_telemetry_block()?;
+            let mut chain = match latest_block {
+                Some((idx, hash)) => HashChain::with_head(&config.secret_key, idx + 1, Some(hash)),
+                None => HashChain::new(&config.secret_key),
+            };
             let minutiae = IncidentMinutiae {
                 duration_ps,
                 hosts_discovered: hosts.len(),
