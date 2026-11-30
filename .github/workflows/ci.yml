@@ -20,6 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Checkout sovereign-telemetry dependency
+        shell: bash
         run: "[ -d ../sovereign-telemetry ] || git clone --depth 1 https://github.com/rmediatech/sovereign-telemetry.git ../sovereign-telemetry"
       - name: Install Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
