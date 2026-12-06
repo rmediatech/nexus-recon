@@ -4,7 +4,7 @@ use std::path::PathBuf;
 #[derive(Parser)]
 #[command(
     name = "nexus-recon",
-    author = "Rick Walker <rick@rmediatech.com>",
+    author = "RMediaTech LLC <rick@rmediatech.com>",
     version = "0.2.0",
     about = "📡 Sovereign Air-Gapped Subnet Incident Commander & Network Radar",
     long_about = "NexusRecon performs inside-out subnet reconnaissance, ARP/ICMP/TCP host trie mapping, join/leave presence delta tracking, interactive topology rendering, SQLite WAL anomaly tracking, and zero-CDN compliance report generation.",

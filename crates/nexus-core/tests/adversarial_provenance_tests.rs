@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 fn test_adversarial_sovereign_canary_integrity() {
     // 1. Verify key identity
     assert_eq!(SOVEREIGN_KEY_ID, "4E428019A109578B");
-    assert!(SOVEREIGN_ARCHITECT.contains("Rick Walker"));
+    assert!(SOVEREIGN_ARCHITECT.contains("RMediaTech LLC"));
     assert!(SOVEREIGN_ARCHITECT.contains("rick@rmediatech.com"));
 
     // 2. Re-compute SHA-256 digest from preimage

@@ -33,7 +33,7 @@
 
 ### Standard Release Build
 ```bash
-git clone git@github.com:xuoxod/nexus-recon.git
+git clone git@github.com:rmediatech/nexus-recon.git
 cd nexus-recon
 cargo build --release --workspace
 ```
