@@ -70,7 +70,7 @@ cargo test --workspace
 
 ### 3. Sweep Local Subnet (TCP + Kernel ARP)
 ```bash
-nexus-recon sweep 192.168.1.0/24 --ports 22,53,80,443,3000,8080,11434 --concurrency 64
+nexus-recon sweep 192.0.2.0/24 --ports 22,53,80,443,3000,8080,11434 --concurrency 64
 ```
 
 ### 4. Render Network Topology Graph (ASCII Tree or Radial SVG)
